@@ -18,6 +18,7 @@ export type PlannedSession = {
   goalId: string
   dayOfWeek: DayIndex
   time?: string // "19:00"
+  endTime?: string // "20:00"
   durationMinutes?: number // planned length; copied onto the log when you tick it
   /** The goal subdivision planned for this session. */
   sessionType?: string

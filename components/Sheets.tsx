@@ -13,6 +13,15 @@ function parseMinutes(s: string): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined
 }
 
+function minutesBetween(start: string, end: string): number | undefined {
+  if (!start || !end || start === end) return undefined
+  const [startHour, startMinute] = start.split(':').map(Number)
+  const [endHour, endMinute] = end.split(':').map(Number)
+  const startTotal = startHour * 60 + startMinute
+  const endTotal = endHour * 60 + endMinute
+  return (endTotal - startTotal + 24 * 60) % (24 * 60)
+}
+
 function MinutesInput({ id, value, onChange, placeholder }: { id: string; value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
     <input
@@ -144,17 +153,18 @@ export function GoalSheet({ data, goalId, actions, onClose }: { data: AppData; g
   )
 }
 
-export function SlotSheet({ data, selected, actions, onClose }: { data: AppData; selected: string; actions: Actions; onClose: () => void }) {
-  const [goalId, setGoalId] = useState(data.goals[0]?.id ?? '')
-  const [day, setDay] = useState<DayIndex>(weekdayIndex(selected))
-  const [time, setTime] = useState('19:00')
-  const [duration, setDuration] = useState('60')
-  const [sessionType, setSessionType] = useState('')
+export function SlotSheet({ data, selected, sessionId, actions, onClose }: { data: AppData; selected: string; sessionId?: string; actions: Actions; onClose: () => void }) {
+  const session = sessionId ? data.sessions.find((s) => s.id === sessionId) : undefined
+  const [goalId, setGoalId] = useState(session?.goalId ?? data.goals[0]?.id ?? '')
+  const [day, setDay] = useState<DayIndex>(session?.dayOfWeek ?? weekdayIndex(selected))
+  const [time, setTime] = useState(session?.time ?? '19:00')
+  const [endTime, setEndTime] = useState(session?.endTime ?? (session?.time ? '' : '20:00'))
+  const [sessionType, setSessionType] = useState(session?.sessionType ?? '')
   const goal = data.goals.find((g) => g.id === goalId)
 
   return (
     <Sheet onClose={onClose}>
-      <h2>Add a session</h2>
+      <h2>{session ? 'Edit session' : 'Add a session'}</h2>
       <label className="f" htmlFor="s-goal">
         Goal
       </label>
@@ -188,25 +198,31 @@ export function SlotSheet({ data, selected, actions, onClose }: { data: AppData;
         Start time (optional)
       </label>
       <input className="input" id="s-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-      {goal?.targetMinutesPerWeek !== undefined ? (
-        <>
-          <label className="f" htmlFor="s-duration">
-            Length, in minutes
-          </label>
-          <MinutesInput id="s-duration" value={duration} onChange={setDuration} placeholder="e.g. 60" />
-          <p className="hint">Ticking this session logs these minutes towards the goal&apos;s time target.</p>
-        </>
+      <label className="f" htmlFor="s-end-time">
+        End time (optional)
+      </label>
+      <input className="input" id="s-end-time" type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+      {goal?.targetMinutesPerWeek !== undefined && time && endTime ? (
+        <p className="hint">Ticking this session logs {minutesBetween(time, endTime) ?? 0} minutes towards the goal&apos;s time target.</p>
       ) : null}
       <div className="sheet-actions">
         <button
           className="btn block"
           disabled={!goalId}
           onClick={() => {
-            actions.addSession({ goalId, dayOfWeek: day, time, durationMinutes: goal?.targetMinutesPerWeek !== undefined ? parseMinutes(duration) : undefined, sessionType: sessionType || undefined })
+            actions.saveSession({
+              id: session?.id,
+              goalId,
+              dayOfWeek: day,
+              time,
+              endTime: time ? endTime : undefined,
+              durationMinutes: minutesBetween(time, endTime),
+              sessionType: sessionType || undefined,
+            })
             onClose()
           }}
         >
-          Add session
+          {session ? 'Save changes' : 'Add session'}
         </button>
         <button className="btn ghost block" onClick={onClose}>
           Cancel

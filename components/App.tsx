@@ -10,7 +10,7 @@ import TabBar from './TabBar'
 import TodayView from './TodayView'
 import type { Tab } from './icons'
 
-type SheetState = { type: 'goal'; goalId?: string } | { type: 'slot' } | { type: 'log' } | null
+type SheetState = { type: 'goal'; goalId?: string } | { type: 'slot'; sessionId?: string } | { type: 'log' } | null
 
 export default function App() {
   const { data, ready, actions } = useWeeklyGoals()
@@ -49,7 +49,13 @@ export default function App() {
         )}
         {tab === 'goals' && <GoalsView data={data} actions={actions} onEditGoal={openGoal} />}
         {tab === 'schedule' && (
-          <ScheduleView data={data} actions={actions} onAddGoal={() => openGoal()} onAddSession={() => setSheet({ type: 'slot' })} />
+          <ScheduleView
+            data={data}
+            actions={actions}
+            onAddGoal={() => openGoal()}
+            onAddSession={() => setSheet({ type: 'slot' })}
+            onEditSession={(sessionId) => setSheet({ type: 'slot', sessionId })}
+          />
         )}
       </div>
 
@@ -63,7 +69,7 @@ export default function App() {
       />
 
       {sheet?.type === 'goal' && <GoalSheet key={sheet.goalId ?? 'new'} data={data} goalId={sheet.goalId} actions={actions} onClose={closeSheet} />}
-      {sheet?.type === 'slot' && <SlotSheet data={data} selected={selected} actions={actions} onClose={closeSheet} />}
+      {sheet?.type === 'slot' && <SlotSheet key={sheet.sessionId ?? 'new'} data={data} selected={selected} sessionId={sheet.sessionId} actions={actions} onClose={closeSheet} />}
       {sheet?.type === 'log' && <LogSheet data={data} selected={selected} actions={actions} onClose={closeSheet} />}
     </>
   )

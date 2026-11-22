@@ -235,7 +235,7 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
                   </div>
                   <div className="row-sub">
                     {log ? 'Done' : 'Planned'}
-                    {session.time ? ` · ${fmtTime(session.time)}` : ''}
+                    {session.time ? ` · ${fmtTime(session.time)}${session.endTime ? `–${fmtTime(session.endTime)}` : ''}` : ''}
                   </div>
                 </span>
               </button>

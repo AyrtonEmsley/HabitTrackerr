@@ -72,14 +72,20 @@ export function useWeeklyGoals() {
     })
   }, [])
 
-  const addSession = useCallback((input: { goalId: string; dayOfWeek: DayIndex; time?: string; durationMinutes?: number; sessionType?: string }) => {
-    setData((d) => ({
-      ...d,
-      sessions: [
-        ...d.sessions,
-        { id: uid(), goalId: input.goalId, dayOfWeek: input.dayOfWeek, time: input.time || undefined, durationMinutes: input.durationMinutes, sessionType: input.sessionType },
-      ],
-    }))
+  const saveSession = useCallback((input: { id?: string; goalId: string; dayOfWeek: DayIndex; time?: string; endTime?: string; durationMinutes?: number; sessionType?: string }) => {
+    setData((d) => {
+      const session = {
+        goalId: input.goalId,
+        dayOfWeek: input.dayOfWeek,
+        time: input.time || undefined,
+        endTime: input.endTime || undefined,
+        durationMinutes: input.durationMinutes,
+        sessionType: input.sessionType,
+      }
+      return input.id
+        ? { ...d, sessions: d.sessions.map((s) => (s.id === input.id ? { ...s, ...session } : s)) }
+        : { ...d, sessions: [...d.sessions, { id: uid(), ...session }] }
+    })
   }, [])
 
   const deleteSession = useCallback((id: string) => {
@@ -142,8 +148,8 @@ export function useWeeklyGoals() {
   const resetAll = useCallback(() => setData(emptyData()), [])
 
   const actions = useMemo(
-    () => ({ saveGoal, deleteGoal, moveGoal, saveWeekNote, addSession, deleteSession, toggleSession, addLog, removeLog, loadExample, resetAll }),
-    [saveGoal, deleteGoal, moveGoal, saveWeekNote, addSession, deleteSession, toggleSession, addLog, removeLog, loadExample, resetAll],
+    () => ({ saveGoal, deleteGoal, moveGoal, saveWeekNote, saveSession, deleteSession, toggleSession, addLog, removeLog, loadExample, resetAll }),
+    [saveGoal, deleteGoal, moveGoal, saveWeekNote, saveSession, deleteSession, toggleSession, addLog, removeLog, loadExample, resetAll],
   )
 
   return { data, ready, actions }

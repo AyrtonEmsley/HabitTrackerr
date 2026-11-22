@@ -10,9 +10,10 @@ type Props = {
   actions: Actions
   onAddGoal: () => void
   onAddSession: () => void
+  onEditSession: (sessionId: string) => void
 }
 
-export default function ScheduleView({ data, actions, onAddGoal, onAddSession }: Props) {
+export default function ScheduleView({ data, actions, onAddGoal, onAddSession, onEditSession }: Props) {
   if (data.goals.length === 0) {
     return (
       <>
@@ -53,11 +54,13 @@ export default function ScheduleView({ data, actions, onAddGoal, onAddSession }:
                 if (!g) return null
                 return (
                   <div key={s.id} className="row">
-                    <span className="goal-emoji">{g.emoji ?? '🎯'}</span>
-                    <span className="row-main">
-                      <div className="row-name">{g.name}{s.sessionType ? ` · ${s.sessionType}` : ''}</div>
-                      <div className="row-sub">{s.time ? fmtTime(s.time) : 'Any time'}</div>
-                    </span>
+                    <button className="schedule-edit" onClick={() => onEditSession(s.id)} aria-label={`Edit ${g.name} on ${dayName}`}>
+                      <span className="goal-emoji">{g.emoji ?? '🎯'}</span>
+                      <span className="row-main">
+                        <span className="row-name">{g.name}{s.sessionType ? ` · ${s.sessionType}` : ''}</span>
+                        <span className="row-sub">{s.time ? `${fmtTime(s.time)}${s.endTime ? `–${fmtTime(s.endTime)}` : ''}` : 'Any time'}</span>
+                      </span>
+                    </button>
                     <button className="x" onClick={() => actions.deleteSession(s.id)} aria-label={`Remove ${g.name} on ${dayName}`}>
                       <CloseIcon />
                     </button>
