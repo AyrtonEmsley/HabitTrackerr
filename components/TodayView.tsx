@@ -234,8 +234,7 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
                     {g.emoji} {g.name}{session.sessionType ? ` · ${session.sessionType}` : ''}
                   </div>
                   <div className="row-sub">
-                    {log ? 'Done' : 'Planned'}
-                    {session.time ? ` · ${fmtTime(session.time)}${session.endTime ? `–${fmtTime(session.endTime)}` : ''}` : ''}
+                    {log ? 'Done' : session.time ? `${fmtTime(session.time)}${session.endTime ? `–${fmtTime(session.endTime)}` : ''}` : ''}
                   </div>
                 </span>
               </button>
