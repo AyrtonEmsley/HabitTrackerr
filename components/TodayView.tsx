@@ -145,7 +145,7 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
   const dow = selectedDay ? weekdayIndex(selectedDay) : null
 
   return (
-    <>
+    <div className={`today-view ${selectedDay ? 'expanded' : 'compact'}`}>
       {header}
       {!isThisWeek && (
         <div className="jump">
@@ -158,6 +158,11 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
       <div className="goals">
         {data.goals.map((g) => {
           const p = getProgress(g, data.logs, week)
+          const completedTypes = Array.from(
+            data.logs
+              .filter((l) => l.goalId === g.id && l.date >= week.start && l.date <= week.end && l.sessionType)
+              .reduce((counts, l) => counts.set(l.sessionType!, (counts.get(l.sessionType!) ?? 0) + 1), new Map<string, number>()),
+          )
           const isTimeOnly = g.targetPerWeek === 0 && p.minutesTarget !== undefined
           const minutesLeft = Math.max(0, (p.minutesTarget ?? 0) - p.minutesDone)
           const filledTimeSegments = Math.min(10, Math.floor((p.minutesDone / (p.minutesTarget ?? 1)) * 10))
@@ -179,6 +184,13 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
                   <div key={i} className={`seg ${i < (isTimeOnly ? filledTimeSegments : p.done) ? 'on' : ''}`} />
                 ))}
               </div>
+              {completedTypes.length > 0 && (
+                <div className="completed-types" aria-label={`Completed session types: ${completedTypes.map(([type, count]) => `${type} ${count} time${count === 1 ? '' : 's'}`).join(', ')}`}>
+                  {completedTypes.map(([type, count]) => (
+                    <span key={type}>{type}{count > 1 ? ` ×${count}` : ''}</span>
+                  ))}
+                </div>
+              )}
             </div>
           )
         })}
@@ -284,6 +296,6 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
         <PlusIcon /> Log something else
       </button>
       </>}
-    </>
+    </div>
   )
 }
