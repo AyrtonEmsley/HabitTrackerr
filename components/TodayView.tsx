@@ -70,15 +70,17 @@ function WeekNote({
 
 type Props = {
   data: AppData
-  selected: string
-  onSelect: (date: string) => void
+  weekDate: string
+  selectedDay: string | null
+  onSelectDay: (date: string | null) => void
+  onChangeWeek: (date: string) => void
   actions: Actions
   onAddGoal: () => void
   onOpenLog: () => void
 }
 
-export default function TodayView({ data, selected, onSelect, actions, onAddGoal, onOpenLog }: Props) {
-  const week = getWeekRange(selected)
+export default function TodayView({ data, weekDate, selectedDay, onSelectDay, onChangeWeek, actions, onAddGoal, onOpenLog }: Props) {
+  const week = getWeekRange(weekDate)
   const today = todayStr()
   const isThisWeek = week.start === getWeekRange(today).start
   const goalById = (id: string) => data.goals.find((g) => g.id === id)
@@ -87,7 +89,7 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
   const prev = useRef<{ week: string; done: Set<string> } | null>(null)
   const [justCompleted, setJustCompleted] = useState<string | null>(null)
   useEffect(() => {
-    const range = getWeekRange(selected)
+    const range = getWeekRange(weekDate)
     const done = new Set(data.goals.filter((g) => getProgress(g, data.logs, range).complete).map((g) => g.id))
     const before = prev.current
     if (before && before.week === range.start) {
@@ -98,7 +100,7 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
       }
     }
     prev.current = { week: range.start, done }
-  }, [data.goals, data.logs, selected])
+  }, [data.goals, data.logs, weekDate])
 
   const header = (
     <div className="top">
@@ -109,10 +111,10 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
         </div>
       </div>
       <div className="nav">
-        <button className="icon-btn" onClick={() => onSelect(addDays(selected, -7))} aria-label="Previous week">
+        <button className="icon-btn" onClick={() => { onSelectDay(null); onChangeWeek(addDays(weekDate, -7)) }} aria-label="Previous week">
           ‹
         </button>
-        <button className="icon-btn" onClick={() => onSelect(addDays(selected, 7))} aria-label="Next week">
+        <button className="icon-btn" onClick={() => { onSelectDay(null); onChangeWeek(addDays(weekDate, 7)) }} aria-label="Next week">
           ›
         </button>
       </div>
@@ -139,15 +141,15 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
     )
   }
 
-  const view = getDayView(selected, data.sessions, data.logs)
-  const dow = weekdayIndex(selected)
+  const view = selectedDay ? getDayView(selectedDay, data.sessions, data.logs) : null
+  const dow = selectedDay ? weekdayIndex(selectedDay) : null
 
   return (
     <>
       {header}
       {!isThisWeek && (
         <div className="jump">
-          <button className="pill-btn" onClick={() => onSelect(today)}>
+          <button className="pill-btn" onClick={() => { onSelectDay(null); onChangeWeek(today) }}>
             Jump to this week
           </button>
         </div>
@@ -185,13 +187,13 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
       <WeekNote key={week.start} weekStart={week.start} initial={data.weekNotes[week.start] ?? ''} onSave={actions.saveWeekNote} />
 
       <div className="strip">
-        {getWeekDates(selected).map((d, i) => {
+        {getWeekDates(weekDate).map((d, i) => {
           const n = data.logs.filter((l) => l.date === d).length
           return (
             <button
               key={d}
-              className={`day ${d === selected ? 'sel' : ''} ${d === today ? 'today' : ''}`}
-              onClick={() => onSelect(d)}
+              className={`day ${d === selectedDay ? 'sel' : ''} ${d === today ? 'today' : ''}`}
+              onClick={() => onSelectDay(d === selectedDay ? null : d)}
               aria-label={`${DAY_NAMES[i]} ${fmtShort(d)}, ${n} logged`}
             >
               <span className="l">{DAY_LETTERS[i]}</span>
@@ -206,11 +208,12 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
         })}
       </div>
 
+      {selectedDay && view && dow !== null && <>
       <div className="day-title">
         <h2>{DAY_NAMES[dow]}</h2>
         <span className="muted">
-          {fmtShort(selected)}
-          {selected === today ? ' · today' : ''}
+          {fmtShort(selectedDay)}
+          {selectedDay === today ? ' · today' : ''}
         </span>
       </div>
 
@@ -223,7 +226,7 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
               <button
                 key={session.id}
                 className={`row ${log ? 'done' : ''}`}
-                onClick={() => actions.toggleSession(session.id, selected)}
+                onClick={() => actions.toggleSession(session.id, selectedDay)}
                 aria-pressed={!!log}
               >
                 <span className="check">
@@ -280,6 +283,7 @@ export default function TodayView({ data, selected, onSelect, actions, onAddGoal
       <button className="add-row" onClick={onOpenLog}>
         <PlusIcon /> Log something else
       </button>
+      </>}
     </>
   )
 }

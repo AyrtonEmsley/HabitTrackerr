@@ -15,11 +15,12 @@ type SheetState = { type: 'goal'; goalId?: string } | { type: 'slot'; sessionId?
 export default function App() {
   const { data, ready, actions } = useWeeklyGoals()
   const [tab, setTab] = useState<Tab>('today')
-  const [selected, setSelected] = useState('')
+  const [weekDate, setWeekDate] = useState('')
+  const [selectedDay, setSelectedDay] = useState<string | null>(null)
   const [sheet, setSheet] = useState<SheetState>(null)
 
   // Today depends on the device clock, so set it after mount.
-  useEffect(() => setSelected(todayStr()), [])
+  useEffect(() => setWeekDate(todayStr()), [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -29,7 +30,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  if (!ready || !selected) return <div id="app" />
+  if (!ready || !weekDate) return <div id="app" />
 
   const closeSheet = () => setSheet(null)
   const openGoal = (goalId?: string) => setSheet({ type: 'goal', goalId })
@@ -40,8 +41,10 @@ export default function App() {
         {tab === 'today' && (
           <TodayView
             data={data}
-            selected={selected}
-            onSelect={setSelected}
+            weekDate={weekDate}
+            selectedDay={selectedDay}
+            onSelectDay={setSelectedDay}
+            onChangeWeek={setWeekDate}
             actions={actions}
             onAddGoal={() => openGoal()}
             onOpenLog={() => (data.goals.length ? setSheet({ type: 'log' }) : setTab('goals'))}
@@ -69,8 +72,8 @@ export default function App() {
       />
 
       {sheet?.type === 'goal' && <GoalSheet key={sheet.goalId ?? 'new'} data={data} goalId={sheet.goalId} actions={actions} onClose={closeSheet} />}
-      {sheet?.type === 'slot' && <SlotSheet key={sheet.sessionId ?? 'new'} data={data} selected={selected} sessionId={sheet.sessionId} actions={actions} onClose={closeSheet} />}
-      {sheet?.type === 'log' && <LogSheet data={data} selected={selected} actions={actions} onClose={closeSheet} />}
+      {sheet?.type === 'slot' && <SlotSheet key={sheet.sessionId ?? 'new'} data={data} selected={selectedDay ?? weekDate} sessionId={sheet.sessionId} actions={actions} onClose={closeSheet} />}
+      {sheet?.type === 'log' && selectedDay && <LogSheet data={data} selected={selectedDay} actions={actions} onClose={closeSheet} />}
     </>
   )
 }
