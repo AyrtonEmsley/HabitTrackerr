@@ -80,18 +80,18 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-0.02em}
 
 /* Compact week view */
 .today-view.compact{min-height:calc(100dvh - 76px);display:flex;flex-direction:column}
-.today-view.compact .goals{grid-template-columns:1fr;gap:10px}
-.today-view.compact .goal{min-height:106px;padding:14px 16px;border-radius:18px}
-.today-view.compact .goal-head{margin-bottom:12px}
-.today-view.compact .goal-emoji{font-size:24px;width:30px}
-.today-view.compact .goal-name{font-size:17px}
-.today-view.compact .goal-count{font-size:15px}
-.today-view.compact .seg{height:7px}
-.today-view.compact .week-notes{display:flex;flex:1;flex-direction:column;min-height:150px}
-.today-view.compact .notes-box{flex:1;min-height:112px;resize:none}
+.today-view.compact .goals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.today-view.compact .goal{min-height:0;padding:10px 12px;border-radius:14px}
+.today-view.compact .goal-head{margin-bottom:8px}
+.today-view.compact .goal-emoji{font-size:20px;width:24px}
+.today-view.compact .goal-name{font-size:15px}
+.today-view.compact .goal-count{font-size:13px}
+.today-view.compact .seg{height:6px}
+.today-view.compact .week-notes{display:flex;flex:1;flex-direction:column;min-height:104px}
+.today-view.compact .notes-box{flex:1;min-height:72px;resize:none}
 .today-view.compact .strip{margin-top:12px;margin-bottom:0;flex:none}
-.completed-types{gap:6px;margin-top:12px;color:var(--done);font-size:13px;font-weight:800}
-.completed-types span{padding:4px 9px;border-radius:999px;background:var(--done-bg)}
+.completed-types{gap:4px;margin-top:8px;color:var(--done);font-size:12px;font-weight:800}
+.completed-types span{padding:3px 7px;border-radius:999px;background:var(--done-bg)}
 .completed-types span:not(:last-child)::after{content:none}
 
 /* day list */
