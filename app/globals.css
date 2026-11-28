@@ -84,7 +84,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-0.02em}
 .today-view.compact .seg{height:6px}
 .today-view.compact .week-notes{display:flex;flex:1;flex-direction:column;min-height:84px}
 .today-view.compact .notes-box{flex:1;min-height:52px;resize:none}
-.today-view{padding-bottom:80px}
+.today-view{padding-bottom:94px}
 .today-view .strip{position:fixed;z-index:4;left:50%;bottom:calc(60px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(100%,480px);margin:0;padding:10px 16px 8px;background:var(--bg)}
 .today-view.compact .strip{margin:0;flex:none}
 
