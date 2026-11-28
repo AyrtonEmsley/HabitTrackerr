@@ -93,6 +93,7 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-0.02em}
 .day-title h2{font-size:22px}
 .list{display:grid;gap:8px}
 .day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.day-grid > :last-child:nth-child(odd){grid-column:span 2}
 .day-grid .row{min-height:76px;padding:10px;gap:8px}
 .day-grid .check{width:26px;height:26px;border-radius:9px}
 .day-grid .row-name{font-size:14px;line-height:1.25}
