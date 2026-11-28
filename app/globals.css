@@ -82,9 +82,9 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-0.02em}
 .today-view.compact .goal-name{font-size:15px}
 .today-view.compact .goal-count{font-size:13px}
 .today-view.compact .seg{height:6px}
-.today-view.compact .week-notes{display:flex;flex:1;flex-direction:column;min-height:84px}
-.today-view.compact .notes-box{flex:1;min-height:52px;resize:none}
-.today-view.compact .strip{margin-top:12px;margin-bottom:0;flex:none}
+.today-view.compact .week-notes{display:flex;flex:0 0 76px;flex-direction:column;min-height:0}
+.today-view.compact .notes-box{flex:1;min-height:0;resize:none}
+.today-view.compact .strip{margin-top:auto;margin-bottom:0;flex:none}
 
 /* day list */
 .day-title{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}
