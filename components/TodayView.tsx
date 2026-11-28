@@ -54,7 +54,7 @@ function WeekNote({
       <textarea
         className="input notes-box"
         id="week-note"
-        rows={3}
+        rows={6}
         value={text}
         onChange={(e) => {
           const next = e.target.value
