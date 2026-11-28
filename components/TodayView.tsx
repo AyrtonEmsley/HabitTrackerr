@@ -218,7 +218,9 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
       </div>
 
       {view.planned.length > 0 && (
-        <div className="list">
+        <>
+          <div className="sub-h">Scheduled</div>
+        <div className="list day-grid">
           {view.planned.map(({ session, log }) => {
             const g = goalById(session.goalId)
             if (!g) return null
@@ -244,12 +246,17 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
             )
           })}
         </div>
+        </>
       )}
+
+      <button className="add-row" onClick={onOpenLog}>
+        <PlusIcon /> Log something else
+      </button>
 
       {view.extra.length > 0 && (
         <>
-          <div className="sub-h">{view.planned.length ? 'Also logged' : 'Logged'}</div>
-          <div className="list">
+          <div className="sub-h">Also logged</div>
+          <div className="list day-grid">
             {view.extra.map((l) => {
               const g = goalById(l.goalId)
               if (!g) return null
@@ -280,9 +287,6 @@ export default function TodayView({ data, weekDate, selectedDay, onSelectDay, on
         </p>
       )}
 
-      <button className="add-row" onClick={onOpenLog}>
-        <PlusIcon /> Log something else
-      </button>
       </>}
     </div>
   )
